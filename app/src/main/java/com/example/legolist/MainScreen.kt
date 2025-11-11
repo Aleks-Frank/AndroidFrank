@@ -73,7 +73,7 @@ fun MainScreen(){
                     ContentBlue("Sets")
                 }
                 entry<Details>{
-                    DetailsListScreen(topLevelBackStack)
+                    DetailsListScreen()
                 }
                 entry<DetailsScreen> (
                     metadata = DialogSceneStrategy.dialog(DialogProperties())
