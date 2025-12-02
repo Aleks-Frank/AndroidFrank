@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -26,6 +27,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.legolist.DetailsPackage.model.DetailsUiModel
 import com.example.legolist.DetailsPackage.screen.DetailsListScreen
 import com.example.legolist.DetailsPackage.screen.DetailsScreenDialog
+import com.example.legolist.DetailsPackage.screen.FilterScreen
+import com.example.legolist.navigation.FilterRoute
 import com.example.legolist.navigation.Route
 import com.example.legolist.navigation.TopLevelBackStack
 import org.koin.java.KoinJavaComponent.inject
@@ -59,7 +62,17 @@ fun MainScreen(){
                 )
             }
         }
-    }) { padding ->
+    },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    topLevelBackStack.add(FilterRoute)
+                }
+            ) {
+                Icon(Icons.Default.Menu, contentDescription = "Filter")
+            }
+        }
+    ) { padding ->
         NavDisplay(
             backStack = topLevelBackStack.backStack,
             modifier = Modifier.padding(padding),
@@ -79,6 +92,15 @@ fun MainScreen(){
                     metadata = DialogSceneStrategy.dialog(DialogProperties())
                 ){
                     DetailsScreenDialog(it.details)
+                }
+                entry<FilterRoute>(
+                    metadata = DialogSceneStrategy.dialog(DialogProperties())
+                ) {
+                    FilterScreen(
+                        onApplyFilters = {
+                            topLevelBackStack.removeLast()
+                        }
+                    )
                 }
             }
         )

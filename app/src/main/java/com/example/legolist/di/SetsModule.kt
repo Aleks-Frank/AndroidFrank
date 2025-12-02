@@ -13,7 +13,7 @@ import retrofit2.Retrofit
 
 val setsModule = module {
     viewModel { DetailsViewModel(get(), get()) }
-    viewModel { SetsListViewModel(get(), get()) }
+    viewModel { SetsListViewModel(get(), get(), get()) }
 
     single {get<Retrofit>().create(SetsApi::class.java)}
 
