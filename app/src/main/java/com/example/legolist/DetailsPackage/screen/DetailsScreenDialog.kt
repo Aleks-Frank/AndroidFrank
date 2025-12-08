@@ -11,16 +11,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 import com.example.legolist.DetailsPackage.DetailsViewModel
 import com.example.legolist.DetailsPackage.MockDate
 import com.example.legolist.DetailsPackage.model.DetailsUiModel
 import com.example.legolist.DetailsPackage.model.DetailsViewState
+import com.example.legolist.uikit.RatingBar
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -38,14 +43,15 @@ fun DetailsScreenDialog(
     ModalBottomSheet(
         onDismissRequest = { viewModel.onBack() },
     ) {
-        DetailsContent(state)
+        DetailsContent(state, viewModel)
     }
 }
 
 @OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 fun DetailsContent(
-    state: DetailsViewState
+    state: DetailsViewState,
+    viewModel: DetailsViewModel
 ) {
     Column(
         modifier = Modifier
@@ -53,6 +59,11 @@ fun DetailsContent(
             .padding(top = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+
+        var rating by remember(state.rating) {
+            mutableFloatStateOf(state.rating)
+        }
+
         Text(
             text = state.details.type,
             style = MaterialTheme.typography.labelMedium,
@@ -81,13 +92,22 @@ fun DetailsContent(
                 contentScale = ContentScale.Fit
             )
         }
+
+        RatingBar(
+            rating = rating,
+            onRatingChange = { newRating ->
+                rating = newRating
+                viewModel.onRatingChange(newRating)
+            }
+        )
+
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun DetailsDialogPreview(){
-    DetailsContent(
-        state = DetailsViewState(MockDate.getDetailsInfo().first())
-    )
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun DetailsDialogPreview(){
+//    DetailsContent(
+//        state = DetailsViewState(MockDate.getDetailsInfo().first(), viewModel {  })
+//    )
+//}

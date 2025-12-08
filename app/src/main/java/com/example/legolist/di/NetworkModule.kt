@@ -18,7 +18,7 @@ val networkModule = module {
                 val request = original.newBuilder()
                     .header("Content-Type", "application/json")
                     .header("Accept", "application/json")
-                    .header("Authorization", "key 7379de87ee31a1b9015e4bf0a4754400")
+                    .header("Authorization", "key 0aefd6922f81d54c972e4115d3ef2b4c")
                     .method(original.method, original.body)
                     .build()
                 chain.proceed(request)

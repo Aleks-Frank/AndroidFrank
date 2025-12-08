@@ -1,6 +1,7 @@
 package com.example.legolist
 
 import android.app.Application
+import com.example.legolist.di.DBModule
 import com.example.legolist.di.appModule
 import com.example.legolist.di.mainModule
 import com.example.legolist.di.networkModule
@@ -15,7 +16,7 @@ class App: Application() {
         startKoin {
             androidLogger()
             androidContext(this@App)
-            modules(appModule)
+            modules(appModule, DBModule)
         }
     }
 }

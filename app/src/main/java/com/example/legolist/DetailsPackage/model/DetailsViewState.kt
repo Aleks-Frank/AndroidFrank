@@ -6,5 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 data class DetailsViewState(
     val details: DetailsUiModel,
+    val rating: Float = 0f,
 ) {
+    val isFavorite: Boolean get() = rating > 0
 }

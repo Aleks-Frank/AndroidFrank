@@ -7,9 +7,7 @@ val appModule = module {
         mainModule,
         setsModule,
         networkModule,
-//        databaseModule,
         repositoryModule,
-//        dataStoreModule,
         viewModelModule
     )
 }

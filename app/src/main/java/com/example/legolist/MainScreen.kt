@@ -27,7 +27,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.legolist.DetailsPackage.model.DetailsUiModel
 import com.example.legolist.DetailsPackage.screen.DetailsListScreen
 import com.example.legolist.DetailsPackage.screen.DetailsScreenDialog
-import com.example.legolist.DetailsPackage.screen.FilterScreen
+import com.example.legolist.DetailsPackage.screen.DetailsSettingDialog
+//import com.example.legolist.DetailsPackage.screen.FilterScreen
 import com.example.legolist.navigation.FilterRoute
 import com.example.legolist.navigation.Route
 import com.example.legolist.navigation.TopLevelBackStack
@@ -44,6 +45,8 @@ data object Details: TopLevelRoute{
 }
 
 data class DetailsScreen(val details: DetailsUiModel) : Route
+
+data object DetailsSettings : Route
 
 @Composable
 fun MainScreen(){
@@ -62,16 +65,16 @@ fun MainScreen(){
                 )
             }
         }
-    },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    topLevelBackStack.add(FilterRoute)
-                }
-            ) {
-                Icon(Icons.Default.Menu, contentDescription = "Filter")
-            }
-        }
+    }
+//        floatingActionButton = {
+//            FloatingActionButton(
+//                onClick = {
+//                    topLevelBackStack.add(FilterRoute)
+//                }
+//            ) {
+//                Icon(Icons.Default.Menu, contentDescription = "Filter")
+//            }
+//        }
     ) { padding ->
         NavDisplay(
             backStack = topLevelBackStack.backStack,
@@ -93,15 +96,20 @@ fun MainScreen(){
                 ){
                     DetailsScreenDialog(it.details)
                 }
-                entry<FilterRoute>(
+                entry<DetailsSettings>(
                     metadata = DialogSceneStrategy.dialog(DialogProperties())
                 ) {
-                    FilterScreen(
-                        onApplyFilters = {
-                            topLevelBackStack.removeLast()
-                        }
-                    )
+                    DetailsSettingDialog()
                 }
+//                entry<FilterRoute>(
+//                    metadata = DialogSceneStrategy.dialog(DialogProperties())
+//                ) {
+//                    FilterScreen(
+//                        onApplyFilters = {
+//                            topLevelBackStack.removeLast()
+//                        }
+//                    )
+//                }
             }
         )
     }

@@ -2,87 +2,110 @@ package com.example.legolist.DetailsPackage.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.legolist.DetailsPackage.model.DetailsListFilter
 import com.example.legolist.DetailsPackage.model.DetailsUiModel
 import com.example.legolist.DetailsPackage.model.SetsListViewState
 import com.example.legolist.DetailsScreen
-import com.example.legolist.details.data.filter.FilterPreferences
-import com.example.legolist.details.data.repository.FilterPreferencesRepository
-import com.example.legolist.details.domain.interactor.SetsInteractor
+import com.example.legolist.DetailsSettings
+import com.example.legolist.details.domain.interactor.SetsInteractorImpl
 import com.example.legolist.details.domain.model.SetsEntity
 import com.example.legolist.navigation.Route
 import com.example.legolist.navigation.TopLevelBackStack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SetsListViewModel(
     private val topLevelBackStack: TopLevelBackStack<Route>,
-    private val interactor: SetsInteractor,
-    private val filterRepository: FilterPreferencesRepository
+    private val interactor: SetsInteractorImpl,
 ): ViewModel() {
     private val mutableState = MutableStateFlow(SetsListViewState())
     val viewState = mutableState.asStateFlow()
 
-    private var allSets = emptyList<SetsEntity>()  // Храним все загруженные наборы
-    private var currentFilters = FilterPreferences()
-
     init {
-        loadSets()
-        observeFilters()
+        observeSortSetting()
+        loadSets() // Только начальная загрузка
     }
 
-    fun onDetailsClick(details: DetailsUiModel) {
-        topLevelBackStack.add(DetailsScreen(details))
-    }
-
-    private fun observeFilters() {
+    private fun observeSortSetting() {
         viewModelScope.launch {
-            filterRepository.filterFlow.collect { filters ->
-                currentFilters = filters
-                applyFilters()  // Применяем фильтры при их изменении
-            }
+            // Наблюдаем за изменениями настройки сортировки
+            interactor.observeSortByNameSetting()
+                .collect { shouldSort ->
+                    // При изменении настройки перезагружаем данные
+                    loadSetsWithCurrentFilter()
+                }
         }
     }
 
-    private fun applyFilters() {
-        val filteredSets = allSets.filter { set ->
-            // Фильтрация по количеству деталей
-            val passesMinParts = currentFilters.minParts?.let { minParts ->
-                set.countDetails.toIntOrNull() ?: 0 >= minParts
-            } ?: true
-
-            // Фильтрация по поисковому запросу
-            val passesSearch = currentFilters.searchQuery.let { query ->
-                if (query.isBlank()) true
-                else set.idName.contains(query, ignoreCase = true)
+    private suspend fun loadSetsWithCurrentFilter() {
+        updateState(SetsListViewState.State.Loading)
+        try {
+            val sets = when (viewState.value.currentFilter) {
+                DetailsListFilter.ALL -> {
+                    // Получаем текущую настройку сортировки
+                    val shouldSort = interactor.observeSortByNameSetting().first()
+                    if (shouldSort) {
+                        interactor.getSetsSorted()
+                    } else {
+                        interactor.getSets()
+                    }
+                }
+                DetailsListFilter.FAVORITES -> {
+                    // Получаем текущую настройку сортировки
+                    val shouldSort = interactor.observeSortByNameSetting().first()
+                    val favorites = interactor.getFavorites()
+                    if (shouldSort) {
+                        favorites.sortedBy { it.idName }
+                    } else {
+                        favorites
+                    }
+                }
             }
-
-            passesMinParts && passesSearch
+            updateState(SetsListViewState.State.Success(mapToUi(sets)))
+        } catch (e: Exception) {
+            updateState(SetsListViewState.State.Error(e.message ?: "Unknown error"))
+            e.printStackTrace()
         }
-
-        // Сортировка
-        val sortedSets = when (currentFilters.sortBy) {
-            "parts" -> filteredSets.sortedByDescending {
-                it.countDetails.toIntOrNull() ?: 0
-            }
-            else -> filteredSets.sortedBy { it.idName }  // По умолчанию по имени
-        }
-
-        updateState(SetsListViewState.State.Success(mapToUi(sortedSets)))
     }
 
     private fun loadSets() {
         viewModelScope.launch {
             updateState(SetsListViewState.State.Loading)
             try {
-                allSets = interactor.getSets()
-                applyFilters()
+                val sets = when (viewState.value.currentFilter) {
+                    DetailsListFilter.ALL -> {
+                        // Получаем текущую настройку сортировки
+                        val shouldSort = interactor.observeSortByNameSetting().first()
+                        if (shouldSort) {
+                            interactor.getSetsSorted()
+                        } else {
+                            interactor.getSets()
+                        }
+                    }
+                    DetailsListFilter.FAVORITES -> {
+                        // Для избранных тоже учитываем сортировку
+                        val shouldSort = interactor.observeSortByNameSetting().first()
+                        val favorites = interactor.getFavorites()
+                        if (shouldSort) {
+                            favorites.sortedBy { it.idName }
+                        } else {
+                            favorites
+                        }
+                    }
+                }
+                updateState(SetsListViewState.State.Success(mapToUi(sets)))
             } catch (e: Exception) {
                 updateState(SetsListViewState.State.Error(e.message ?: "Unknown error"))
                 e.printStackTrace()
             }
         }
+    }
+
+    fun onDetailsClick(details: DetailsUiModel) {
+        topLevelBackStack.add(DetailsScreen(details))
     }
 
     private fun mapToUi(sets: List<SetsEntity>): List<DetailsUiModel> = sets.map { set ->
@@ -95,6 +118,16 @@ class SetsListViewModel(
         )
     }
 
+    fun onSettingsClick() {
+        topLevelBackStack.add(DetailsSettings)
+    }
+
     private fun updateState(state: SetsListViewState.State) =
-        mutableState.update { it.copy(state = state) }
+        mutableState.update { it.copy(listState = state) }
+
+    fun onFilterChange(filter: DetailsListFilter) {
+        mutableState.update { it.copy(currentFilter = filter) }
+        loadSets() // Загружаем данные для нового фильтра
+    }
+
 }

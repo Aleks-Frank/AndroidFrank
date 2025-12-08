@@ -12,14 +12,14 @@ glide-compose = "1.0.0-beta01"
 glide = "5.0.5"
 koinAndroid = "4.1.1"
 retrofit = "3.0.0"
-ksp = "2.2.0-2.0.2"
+ksp = "2.2.20-2.0.2"
 coil = "2.5.0"
 
 materialIconsCore = "1.7.3"
 nav3Core = "1.0.0-alpha10"
 lifecycleViewmodelNav3 = "1.0.0-alpha04"
 kotlinxSerializationCore = "1.9.0"
-room = "2.6.1"
+room = "2.7.0"
 datastopref = "1.1.7"
 
 [libraries]
