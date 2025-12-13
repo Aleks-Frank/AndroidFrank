@@ -7,6 +7,7 @@ data class SetsListViewState(
 ) {
     sealed interface State {
         object Loading : State
+        object LoadingFromCache : State
         data class Error(val error: String) : State
         data class Success(val data: List<DetailsUiModel>) : State
     }

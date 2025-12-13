@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.serialization)
     implementation(libs.kotlinx.serialization.json)
+    implementation("androidx.compose.material:material:1.6.0")
 
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)

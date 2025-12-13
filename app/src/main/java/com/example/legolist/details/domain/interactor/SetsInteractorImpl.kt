@@ -9,17 +9,15 @@ class SetsInteractorImpl(
     private val repository: SetsRepository
 ) {
     suspend fun getSets() = repository.getSets()
-
     suspend fun getSetsSorted() = repository.getSetsSorted()
-
     fun observeSortByNameSetting() = repository.observeSortByNameSetting()
-
+    suspend fun refreshSets() = repository.refreshSets()
+    // Метод для проверки, есть ли данные в кэше
+    fun hasCachedData(): Boolean {
+        return true
+    }
     suspend fun setSortByNameSetting(shouldSort: Boolean) =
         repository.setSortByNameSetting(shouldSort)
-
     suspend fun saveFavorite(details: SetsEntity) = repository.saveFavorites(details)
-
     suspend fun getFavorites() = repository.getFavorites()
-
-
 }

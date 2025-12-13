@@ -23,6 +23,7 @@ class SetsListViewModel(
 ): ViewModel() {
     private val mutableState = MutableStateFlow(SetsListViewState())
     val viewState = mutableState.asStateFlow()
+    private var isFirstLoad = true
 
     init {
         observeSortSetting()
@@ -71,22 +72,37 @@ class SetsListViewModel(
         }
     }
 
-    private fun loadSets() {
+    private fun loadSets(forceRefresh: Boolean = false) {
         viewModelScope.launch {
-            updateState(SetsListViewState.State.Loading)
+            // Если не принудительное обновление и не первая загрузка,
+            // можно сразу показать cached данные если они есть
+            if (!forceRefresh && !isFirstLoad) {
+                updateState(SetsListViewState.State.LoadingFromCache)
+            } else {
+                updateState(SetsListViewState.State.Loading)
+            }
+
             try {
                 val sets = when (viewState.value.currentFilter) {
                     DetailsListFilter.ALL -> {
-                        // Получаем текущую настройку сортировки
                         val shouldSort = interactor.observeSortByNameSetting().first()
-                        if (shouldSort) {
-                            interactor.getSetsSorted()
+                        if (forceRefresh) {
+                            // Принудительное обновление
+                            if (shouldSort) {
+                                interactor.getSetsSorted() // перезагрузит из-за отсутствия кэша
+                            } else {
+                                interactor.refreshSets()
+                            }
                         } else {
-                            interactor.getSets()
+                            if (shouldSort) {
+                                interactor.getSetsSorted()
+                            } else {
+                                interactor.getSets()
+                            }
                         }
                     }
                     DetailsListFilter.FAVORITES -> {
-                        // Для избранных тоже учитываем сортировку
+                        // Для избранных всегда из базы
                         val shouldSort = interactor.observeSortByNameSetting().first()
                         val favorites = interactor.getFavorites()
                         if (shouldSort) {
@@ -96,12 +112,18 @@ class SetsListViewModel(
                         }
                     }
                 }
+
+                isFirstLoad = false
                 updateState(SetsListViewState.State.Success(mapToUi(sets)))
             } catch (e: Exception) {
                 updateState(SetsListViewState.State.Error(e.message ?: "Unknown error"))
                 e.printStackTrace()
             }
         }
+    }
+
+    fun refresh() {
+        loadSets(forceRefresh = true)
     }
 
     fun onDetailsClick(details: DetailsUiModel) {
