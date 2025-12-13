@@ -11,11 +11,16 @@ composeBom = "2025.09.01"
 glide-compose = "1.0.0-beta01"
 glide = "5.0.5"
 koinAndroid = "4.1.1"
+retrofit = "3.0.0"
+ksp = "2.2.20-2.0.2"
+coil = "2.5.0"
 
 materialIconsCore = "1.7.3"
 nav3Core = "1.0.0-alpha10"
 lifecycleViewmodelNav3 = "1.0.0-alpha04"
 kotlinxSerializationCore = "1.9.0"
+room = "2.7.0"
+datastopref = "1.1.7"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -46,10 +51,22 @@ koin-compose = {module = "io.insert-koin:koin-androidx-compose", version.ref = "
 glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "glide-compose" }
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit"}
+retrofit-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit"}
+
+androidx-datastore-preferences = {module = "androidx.datastore:datastore-preferences", version.ref="datastopref"}
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref="room"}
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref="room"}
+room-ktx = {module = "androidx.room:room-ktx", version.ref="room"}
+
+coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+jetbrains-kotlin-serialization = {id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinxSerializationCore"}
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp"}
 
 [bundles]
 navigation3 = [
@@ -57,6 +74,7 @@ navigation3 = [
     "androidx-navigation3-ui",
     "androidx-lifecycle-viewmodel-navigation3"
 ]
+
 koin = [
     "koin-android",
     "koin-compose",
