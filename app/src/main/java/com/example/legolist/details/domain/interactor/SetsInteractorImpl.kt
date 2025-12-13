@@ -21,5 +21,20 @@ class SetsInteractorImpl(
 
     suspend fun getFavorites() = repository.getFavorites()
 
+    suspend fun toggleFavorite(details: SetsEntity) {
+        if (repository.isFavorite(details)) {
+            repository.deleteFromFavorites(details)
+        } else {
+            repository.saveFavorites(details)
+        }
+    }
+
+    suspend fun isFavorite(details: SetsEntity): Boolean {
+        return repository.isFavorite(details)
+    }
+
+    suspend fun deleteFavorite(details: SetsEntity) {
+        repository.deleteFromFavorites(details)
+    }
 
 }

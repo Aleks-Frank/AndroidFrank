@@ -31,37 +31,7 @@ class DetailsViewModel(
     private fun loadFavoriteStatus() {
         viewModelScope.launch {
             try {
-                // Проверяем, есть ли этот элемент в избранных
-                val favorites = interactorImpl.getFavorites()
-                val isFavorite = favorites.any { it.id == details.id }
-
-                // Если есть в избранных, устанавливаем рейтинг 1 (или любой другой > 0)
-                if (isFavorite) {
-                    mutableState.update {
-                        it.copy(rating = 1f) // Или другое значение по умолчанию
-                    }
-                }
-            } catch (e: Exception) {
-                // Обработка ошибки
-                e.printStackTrace()
-            }
-        }
-    }
-
-    fun onBack() {
-        topLevelBackStack.removeLast()
-    }
-
-    fun onRatingChange(rating: Float) {
-        val newRating = if (rating == state.value.rating) 0f else rating
-
-        mutableState.update {
-            it.copy(rating = newRating)
-        }
-
-        viewModelScope.launch {
-            if (newRating > 0) {
-                interactorImpl.saveFavorite(
+                val isFavorite = interactorImpl.isFavorite(
                     SetsEntity(
                         id = details.id,
                         idName = details.idName,
@@ -70,6 +40,38 @@ class DetailsViewModel(
                         imageUrl = details.imageUrl
                     )
                 )
+
+                mutableState.update {
+                    it.copy(rating = if (isFavorite) 1f else 0f)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+
+    fun onBack() {
+        topLevelBackStack.removeLast()
+    }
+
+    fun onRatingChange(rating: Float) {
+        viewModelScope.launch {
+            val setsEntity = SetsEntity(
+                id = details.id,
+                idName = details.idName,
+                type = details.type,
+                countDetails = details.countDetails,
+                imageUrl = details.imageUrl
+            )
+
+            // Используем toggleFavorite вместо сохранения
+            interactorImpl.toggleFavorite(setsEntity)
+
+            // Обновляем состояние звездочки
+            val newRating = if (rating == state.value.rating) 0f else 1f
+            mutableState.update {
+                it.copy(rating = newRating)
             }
         }
     }

@@ -9,4 +9,5 @@ data class DetailsUiModel(
     val type: String,
     val countDetails: String,
     val imageUrl: String?,
+    val isFavorite: Boolean = false,
 )

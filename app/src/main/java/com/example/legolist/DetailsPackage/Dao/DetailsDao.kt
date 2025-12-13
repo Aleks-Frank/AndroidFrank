@@ -14,4 +14,10 @@ interface DetailsDao {
     @Insert
     suspend fun insert(driverDBEntity: DetailsDBEntity)
 
+    @Query("DELETE FROM Detailsdbentity WHERE name = :idName")
+    suspend fun deleteByIdName(idName: String)
+
+    @Query("SELECT * FROM Detailsdbentity WHERE name = :idName")
+    suspend fun getByIdName(idName: String): DetailsDBEntity?
+
 }

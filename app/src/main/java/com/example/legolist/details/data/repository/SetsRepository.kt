@@ -84,9 +84,24 @@ class SetsRepository(
             )
         }
 
+    suspend fun deleteFromFavorites(details: SetsEntity) =
+        withContext(Dispatchers.IO) {
+            detailsDatabase.detailsDao().deleteByIdName(details.idName)
+        }
+
+    suspend fun isFavorite(idName: String): Boolean =
+        withContext(Dispatchers.IO) {
+            detailsDatabase.detailsDao().getByIdName(idName) != null
+        }
+
+    // Обновленный метод для проверки избранного по всем полям
+    suspend fun isFavorite(details: SetsEntity): Boolean =
+        withContext(Dispatchers.IO) {
+            detailsDatabase.detailsDao().getByIdName(details.idName) != null
+        }
+
     companion object {
         private const val SORT_BY_NAME_KEY = "SORT_BY_NAME_KEY"
     }
-
 
 }

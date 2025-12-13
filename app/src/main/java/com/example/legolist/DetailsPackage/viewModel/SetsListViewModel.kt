@@ -26,15 +26,13 @@ class SetsListViewModel(
 
     init {
         observeSortSetting()
-        loadSets() // Только начальная загрузка
+        loadSets()
     }
 
     private fun observeSortSetting() {
         viewModelScope.launch {
-            // Наблюдаем за изменениями настройки сортировки
             interactor.observeSortByNameSetting()
                 .collect { shouldSort ->
-                    // При изменении настройки перезагружаем данные
                     loadSetsWithCurrentFilter()
                 }
         }
@@ -45,23 +43,29 @@ class SetsListViewModel(
         try {
             val sets = when (viewState.value.currentFilter) {
                 DetailsListFilter.ALL -> {
-                    // Получаем текущую настройку сортировки
                     val shouldSort = interactor.observeSortByNameSetting().first()
-                    if (shouldSort) {
+                    val allSets = if (shouldSort) {
                         interactor.getSetsSorted()
                     } else {
                         interactor.getSets()
                     }
+                    // Добавляем информацию об избранных для каждого элемента
+                    val favorites = interactor.getFavorites()
+                    val favoriteIds = favorites.map { it.idName }.toSet()
+                    allSets.map { set ->
+                        set.copy(isFavorite = favoriteIds.contains(set.idName))
+                    }
                 }
                 DetailsListFilter.FAVORITES -> {
-                    // Получаем текущую настройку сортировки
                     val shouldSort = interactor.observeSortByNameSetting().first()
                     val favorites = interactor.getFavorites()
-                    if (shouldSort) {
+                    val sortedFavorites = if (shouldSort) {
                         favorites.sortedBy { it.idName }
                     } else {
                         favorites
                     }
+                    // Все элементы в избранном помечаем как избранные
+                    sortedFavorites.map { it.copy(isFavorite = true) }
                 }
             }
             updateState(SetsListViewState.State.Success(mapToUi(sets)))
@@ -73,34 +77,7 @@ class SetsListViewModel(
 
     private fun loadSets() {
         viewModelScope.launch {
-            updateState(SetsListViewState.State.Loading)
-            try {
-                val sets = when (viewState.value.currentFilter) {
-                    DetailsListFilter.ALL -> {
-                        // Получаем текущую настройку сортировки
-                        val shouldSort = interactor.observeSortByNameSetting().first()
-                        if (shouldSort) {
-                            interactor.getSetsSorted()
-                        } else {
-                            interactor.getSets()
-                        }
-                    }
-                    DetailsListFilter.FAVORITES -> {
-                        // Для избранных тоже учитываем сортировку
-                        val shouldSort = interactor.observeSortByNameSetting().first()
-                        val favorites = interactor.getFavorites()
-                        if (shouldSort) {
-                            favorites.sortedBy { it.idName }
-                        } else {
-                            favorites
-                        }
-                    }
-                }
-                updateState(SetsListViewState.State.Success(mapToUi(sets)))
-            } catch (e: Exception) {
-                updateState(SetsListViewState.State.Error(e.message ?: "Unknown error"))
-                e.printStackTrace()
-            }
+            loadSetsWithCurrentFilter()
         }
     }
 
@@ -114,7 +91,8 @@ class SetsListViewModel(
             idName = set.idName,
             type = set.type,
             countDetails = set.countDetails,
-            imageUrl = set.imageUrl
+            imageUrl = set.imageUrl,
+            isFavorite = set.isFavorite // Добавляем информацию об избранном
         )
     }
 
@@ -127,7 +105,36 @@ class SetsListViewModel(
 
     fun onFilterChange(filter: DetailsListFilter) {
         mutableState.update { it.copy(currentFilter = filter) }
-        loadSets() // Загружаем данные для нового фильтра
+        loadSets()
     }
 
+    // Новый метод для переключения избранного
+    fun onToggleFavorite(details: DetailsUiModel) {
+        viewModelScope.launch {
+            try {
+                val setsEntity = SetsEntity(
+                    id = details.id,
+                    idName = details.idName,
+                    type = details.type,
+                    countDetails = details.countDetails,
+                    imageUrl = details.imageUrl
+                )
+
+                // Переключаем состояние избранного
+                interactor.toggleFavorite(setsEntity)
+
+                // Если текущий фильтр - FAVORITES и мы удалили элемент,
+                // нужно обновить список сразу
+                if (viewState.value.currentFilter == DetailsListFilter.FAVORITES) {
+                    loadSets()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun onRetryClick() {
+        loadSets()
+    }
 }
