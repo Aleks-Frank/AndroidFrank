@@ -11,6 +11,7 @@ composeBom = "2025.09.01"
 glide-compose = "1.0.0-beta01"
 glide = "5.0.5"
 koinAndroid = "4.1.1"
+retrofit = "3.0.0"
 
 materialIconsCore = "1.7.3"
 nav3Core = "1.0.0-alpha10"
@@ -46,10 +47,15 @@ koin-compose = {module = "io.insert-koin:koin-androidx-compose", version.ref = "
 glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "glide-compose" }
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit"}
+retrofit-serialization = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit"}
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+jetbrains-kotlin-serialization = {id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinxSerializationCore"}
+
 
 [bundles]
 navigation3 = [
@@ -57,6 +63,7 @@ navigation3 = [
     "androidx-navigation3-ui",
     "androidx-lifecycle-viewmodel-navigation3"
 ]
+
 koin = [
     "koin-android",
     "koin-compose",

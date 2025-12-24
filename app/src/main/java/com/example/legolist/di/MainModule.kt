@@ -9,6 +9,4 @@ import org.koin.dsl.module
 
 val mainModule = module {
     single { TopLevelBackStack<Route>(Details) }
-
-    viewModel { DetailsViewModel(get(), get()) }
 }

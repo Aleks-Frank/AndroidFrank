@@ -7,6 +7,6 @@ data class DetailsUiModel(
     val id: String,
     val idName: String,
     val type: String,
-    val color: String,
+    val countDetails: String,
     val imageUrl: String?,
 )
